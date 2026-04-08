@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Meeting Room Booking</title>
+</head>
+<body>
+
+<h2>Book a Room</h2>
+
+<form id="bookingForm">
+    Room ID: <input type="number" id="room_id" required><br><br>
+    User ID: <input type="number" id="user_id" required><br><br>
+    Start Time: <input type="datetime-local" id="start_time" required><br><br>
+    End Time: <input type="datetime-local" id="end_time" required><br><br>
+
+    <button type="submit">Book</button>
+</form>
+
+<p id="message"></p>
+
+<h2>All Bookings</h2>
+<button onclick="loadBookings()">Show Bookings</button>
+
+<ul id="list"></ul>
+
+<script>
+console.log("JS loaded");
+
+// BOOK API
+document.getElementById("bookingForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    console.log("Button clicked");
+
+    const data = {
+        room_id: document.getElementById("room_id").value,
+        user_id: document.getElementById("user_id").value,
+        start_time: document.getElementById("start_time").value.replace("T", " "),
+        end_time: document.getElementById("end_time").value.replace("T", " ")
+    };
+
+    try {
+        const res = await fetch("http://127.0.0.1:3000/book", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(data)
+        });
+
+        const result = await res.json();
+        console.log(result);
+
+        document.getElementById("message").innerText = result.message || result.error;
+
+    } catch (err) {
+        console.error("Error:", err);
+    }
+});
+
+// SHOW BOOKINGS
+async function loadBookings() {
+    try {
+        const res = await fetch("http://127.0.0.1:3000/bookings");
+        const data = await res.json();
+
+        console.log("Bookings:", data);
+
+        const list = document.getElementById("list");
+        list.innerHTML = "";
+
+        data.forEach(b => {
+            const li = document.createElement("li");
+            li.innerText = `${b.room_name} | ${b.name} | ${b.start_time}`;
+            list.appendChild(li);
+        });
+
+    } catch (err) {
+        console.error("Error:", err);
+    }
+}
+</script>
+
+</body>
+</html>
