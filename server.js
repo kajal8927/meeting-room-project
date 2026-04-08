@@ -9,10 +9,10 @@ app.use(express.json());
 
 // ✅ DB CONNECTION
 const db = mysql.createPool({
-    host: 'localhost',
+    host: 'mysql.railway.internal',
     user: 'root',
-    password: 'kajal#123',   // 👈 apna password
-    database: 'meeting_room'
+    password: 'djwbmcgGinQsfNgzcjnXgzliSMWeWypS',   
+    database: 'railway'
 });
 
 // ✅ BOOK API (WITH CONFLICT + TRANSACTION)
