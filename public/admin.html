@@ -199,7 +199,7 @@
     </div>
 
     <script>
-        const API = "http://localhost:3000";
+        const API = window.location.origin;
 
         function getUser(){
             return JSON.parse(localStorage.getItem("user") || "null");
