@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MeetSync | Meeting Room Booking</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial;
+}
+
+body{
+    background:
+        radial-gradient(circle at top left, rgba(45, 212, 191, 0.12), transparent 26%),
+        radial-gradient(circle at 82% 10%, rgba(96, 165, 250, 0.14), transparent 24%),
+        linear-gradient(180deg,#071019 0%,#0b1623 38%,#122033 72%,#18263b 100%);
+    color:white;
+    overflow-x:hidden;
+}
+
+/* NAVBAR */
+.navbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:18px 28px;
+    background:rgba(255,255,255,0.06);
+    backdrop-filter:blur(16px);
+    position:sticky;
+    top:0;
+    border-bottom:1px solid rgba(255,255,255,0.08);
+    box-shadow:0 10px 30px rgba(0,0,0,0.12);
+}
+
+/* BUTTONS */
+button{
+    cursor:pointer;
+    border:none;
+    padding:11px 18px;
+    border-radius:12px;
+    transition:0.3s;
+    font-weight:600;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+.login-btn{background:#3b82f6;color:white;}
+.signup-btn{background:#10b981;color:white;}
+.logout-btn{background:#ef4444;color:white;}
+
+/* INTRO */
+.intro{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+    padding:80px 20px;
+    background:
+        radial-gradient(circle at 20% 20%, rgba(255,255,255,0.14), transparent 20%),
+        linear-gradient(135deg, rgba(15,23,42,0.82), rgba(15,118,110,0.68)),
+        linear-gradient(to right,#0f172a,#155e75);
+    position:relative;
+    overflow:hidden;
+}
+
+.intro::before{
+    content:"";
+    position:absolute;
+    width:340px;
+    height:340px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.07);
+    top:-80px;
+    left:-60px;
+}
+
+.intro::after{
+    content:"";
+    position:absolute;
+    width:280px;
+    height:280px;
+    border-radius:50%;
+    background:rgba(45,212,191,0.10);
+    bottom:-90px;
+    right:-40px;
+}
+
+.intro > *{
+    position:relative;
+    z-index:1;
+    animation:fadeUp 0.8s ease both;
+}
+
+.intro h1{
+    font-size:clamp(2.5rem, 5vw, 4.6rem);
+    line-height:1.02;
+    max-width:900px;
+    letter-spacing:-0.03em;
+    margin-bottom:14px;
+}
+
+.intro p{
+    max-width:720px;
+    margin:10px 0 24px;
+    font-size:1.08rem;
+    color:#e2e8f0;
+    line-height:1.7;
+}
+
+.hero-badge{
+    display:inline-block;
+    margin-bottom:18px;
+    padding:10px 16px;
+    border:1px solid rgba(255,255,255,0.28);
+    border-radius:999px;
+    background:rgba(255,255,255,0.10);
+    font-size:0.95rem;
+    color:#f8fafc;
+}
+
+.hero-actions{
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+    justify-content:center;
+}
+
+.hero-stats{
+    margin-top:34px;
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:16px;
+    width:min(900px,100%);
+}
+
+.hero-stat{
+    padding:18px;
+    border-radius:18px;
+    background:rgba(255,255,255,0.12);
+    border:1px solid rgba(255,255,255,0.14);
+    backdrop-filter:blur(8px);
+    transition:transform 0.3s ease, background 0.3s ease;
+}
+
+.hero-stat:hover{
+    transform:translateY(-6px);
+    background:rgba(255,255,255,0.16);
+}
+
+.hero-stat strong{
+    display:block;
+    font-size:1.6rem;
+    margin-bottom:6px;
+}
+
+/* APP */
+.container{
+    padding:40px 25px 60px;
+    display:none;
+    max-width:1200px;
+    margin:0 auto;
+}
+
+/* INPUTS */
+input,select{
+    padding:10px;
+    margin:5px;
+    border-radius:6px;
+    border:none;
+}
+
+.section-title{
+    margin-bottom:18px;
+}
+
+.section-subtitle{
+    color:#cbd5e1;
+    margin:10px 0 25px;
+}
+
+.info-strip{
+    margin-top:-58px;
+    margin-bottom:26px;
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:18px;
+}
+
+.info-card{
+    background:rgba(10,18,35,0.72);
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:20px;
+    padding:22px;
+    box-shadow:0 20px 45px rgba(0,0,0,0.18);
+    backdrop-filter:blur(10px);
+}
+
+.info-card h3{
+    margin-bottom:10px;
+}
+
+.info-card p{
+    color:#cbd5e1;
+    line-height:1.65;
+}
+
+.app-grid{
+    display:grid;
+    grid-template-columns:1.15fr 0.85fr;
+    gap:22px;
+    align-items:start;
+}
+
+.panel{
+    background:linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.06));
+    padding:24px;
+    border-radius:22px;
+    border:1px solid rgba(255,255,255,0.10);
+    box-shadow:0 20px 50px rgba(0,0,0,0.16);
+}
+
+.dashboard-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:end;
+    gap:20px;
+    margin-bottom:18px;
+}
+
+.dashboard-badge{
+    padding:8px 12px;
+    border-radius:999px;
+    background:rgba(59,130,246,0.14);
+    color:#bfdbfe;
+    font-size:0.9rem;
+}
+
+.room-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:16px;
+}
+
+.room-card{
+    background:rgba(255,255,255,0.08);
+    padding:18px;
+    border-radius:14px;
+    border:1px solid rgba(255,255,255,0.08);
+    box-shadow:0 14px 30px rgba(0,0,0,0.10);
+    transition:transform 0.3s ease, border-color 0.3s ease;
+}
+
+.room-card:hover{
+    transform:translateY(-6px);
+    border-color:rgba(96,165,250,0.35);
+}
+
+.room-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:start;
+    gap:12px;
+}
+
+.availability{
+    padding:6px 10px;
+    border-radius:999px;
+    background:rgba(16,185,129,0.16);
+    color:#a7f3d0;
+    font-size:0.82rem;
+    white-space:nowrap;
+}
+
+.room-meta{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:12px;
+}
+
+.chip{
+    padding:7px 11px;
+    border-radius:999px;
+    background:rgba(255,255,255,0.08);
+    border:1px solid rgba(255,255,255,0.08);
+    color:#dbeafe;
+    font-size:0.86rem;
+}
+
+.room-card p{
+    color:#cbd5e1;
+    margin:8px 0;
+}
+
+.status{
+    min-height:24px;
+    margin:10px 5px;
+    color:#facc15;
+    font-weight:600;
+}
+
+.muted{
+    color:#cbd5e1;
+}
+
+/* BOOKINGS */
+#bookings{
+    margin-top:20px;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:15px;
+}
+
+.card{
+    background:rgba(255,255,255,0.08);
+    padding:18px;
+    border-radius:16px;
+    transition:0.3s;
+    border:1px solid rgba(255,255,255,0.08);
+    box-shadow:0 14px 28px rgba(0,0,0,0.10);
+}
+
+.card:hover{
+    transform:translateY(-5px);
+}
+
+/* MODAL */
+.modal{
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.7);
+    justify-content:center;
+    align-items:center;
+    z-index:9999;
+}
+
+.box{
+    background:white;
+    color:black;
+    padding:26px;
+    border-radius:18px;
+    min-width:320px;
+    width:min(420px, calc(100% - 24px));
+    box-shadow:0 20px 60px rgba(0,0,0,0.35);
+}
+
+.box h2{
+    margin-bottom:8px;
+}
+
+.box p{
+    color:#64748b;
+    margin-bottom:14px;
+}
+
+.box input{
+    width:100%;
+    margin:8px 0;
+    padding:13px 14px;
+    border-radius:12px;
+    border:1px solid #dbe2ea;
+    background:#f8fafc;
+}
+
+.modal-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-top:14px;
+}
+
+.box .login-btn,
+.box .signup-btn,
+.box .logout-btn{
+    padding:12px 16px;
+}
+
+.footer{
+    margin-top:38px;
+    padding:26px 25px 46px;
+    max-width:1200px;
+    margin-left:auto;
+    margin-right:auto;
+    color:#cbd5e1;
+}
+
+.footer-grid{
+    display:grid;
+    grid-template-columns:1.2fr 0.8fr 0.8fr;
+    gap:20px;
+    background:rgba(255,255,255,0.06);
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:22px;
+    padding:24px;
+    box-shadow:0 18px 45px rgba(0,0,0,0.14);
+}
+
+.footer h4{
+    margin-bottom:10px;
+}
+
+.footer p,
+.footer li{
+    color:#cbd5e1;
+    line-height:1.7;
+}
+
+.footer ul{
+    list-style:none;
+}
+
+.contact-card{
+    margin-top:22px;
+    padding:18px;
+    border-radius:18px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid rgba(255,255,255,0.08);
+}
+
+@keyframes fadeUp{
+    from{
+        opacity:0;
+        transform:translateY(24px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+@media (max-width: 900px){
+    .info-strip,
+    .app-grid{
+        grid-template-columns:1fr;
+    }
+
+    .hero-stats{
+        grid-template-columns:1fr;
+    }
+
+    .footer-grid{
+        grid-template-columns:1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div><strong>MeetSync</strong> | Smart Room Booking Platform</div>
+
+    <div>
+        <span id="userInfo"></span>
+
+        <button class="login-btn" onclick="showLogin()" id="loginBtn">Login</button>
+        <button class="signup-btn" onclick="showSignup()" id="signupBtn">Sign Up</button>
+        <button class="login-btn" onclick="openAdmin()" id="adminBtn" style="display:none;">Admin</button>
+        <button class="logout-btn" onclick="logoutUser()" id="logoutBtn" style="display:none;">Logout</button>
+    </div>
+</div>
+
+<!-- INTRO -->
+<div class="intro" id="introPage">
+    <div class="hero-badge">Modern workspace booking experience</div>
+    <h1>Book meeting rooms with a homepage that feels like a real product.</h1>
+    <p>Sign up or log in to view available meeting rooms, choose your preferred time, and manage bookings from one simple website.</p>
+    <div class="hero-actions">
+        <button class="signup-btn" onclick="showSignup()">Create Account</button>
+        <button class="login-btn" onclick="showLogin()">Login</button>
+    </div>
+    <div class="hero-stats">
+        <div class="hero-stat">
+            <strong>Easy Access</strong>
+            <span>Open one homepage to login, view rooms, and book instantly</span>
+        </div>
+        <div class="hero-stat">
+            <strong>Available Rooms</strong>
+            <span>Browse room options and choose the best fit for your meeting</span>
+        </div>
+        <div class="hero-stat">
+            <strong>Quick Booking</strong>
+            <span>Select room, set time, and confirm your booking in seconds</span>
+        </div>
+    </div>
+</div>
+
+<!-- APP -->
+<div class="container" id="appSection">
+    <div class="info-strip">
+        <div class="info-card">
+            <h3>Create Your Account</h3>
+            <p>New users can sign up in a few seconds and start using the booking system right away.</p>
+        </div>
+        <div class="info-card">
+            <h3>Choose a Room</h3>
+            <p>Check the available room list, review room details, and select the one that matches your needs.</p>
+        </div>
+        <div class="info-card">
+            <h3>Manage Bookings</h3>
+            <p>Book your preferred slot and review your booking history directly from the dashboard.</p>
+        </div>
+    </div>
+
+    <div class="section-title">
+        <div class="dashboard-head">
+            <div>
+                <h2>MeetSync Dashboard</h2>
+                <p class="section-subtitle">This is your main website page. Use it to show rooms, take bookings, and review booking history.</p>
+            </div>
+            <div class="dashboard-badge">Live workspace panel</div>
+        </div>
+    </div>
+
+    <div class="app-grid">
+        <div class="panel">
+            <h3>Available Rooms</h3>
+            <p class="muted">Rooms below are loaded from your database.</p>
+            <div class="room-grid" id="roomCards"></div>
+        </div>
+
+        <div class="panel">
+            <h3>Book Room</h3>
+            <p class="muted">Select room and time, then create a booking.</p>
+            <select id="room_id"></select>
+            <input type="datetime-local" id="start_time">
+            <input type="datetime-local" id="end_time">
+            <div class="status" id="bookingStatus"></div>
+            <button class="signup-btn" onclick="bookRoom()">Book</button>
+        </div>
+    </div>
+
+    <div style="margin-top:24px;">
+        <h3>Your Bookings</h3>
+        <div id="bookings"></div>
+    </div>
+</div>
+
+<footer class="footer">
+    <div class="footer-grid">
+        <div>
+            <h4>MeetSync</h4>
+            <p>Meeting room booking made simple for teams, offices, and daily scheduling.</p>
+            <div class="contact-card">
+                <strong>Need help?</strong>
+                <p>Login to your account, explore available rooms, and complete your booking from the dashboard section.</p>
+            </div>
+        </div>
+        <div>
+            <h4>User Actions</h4>
+            <ul>
+                <li>Login and signup flow</li>
+                <li>Available room listing</li>
+                <li>Live room booking</li>
+            </ul>
+        </div>
+        <div>
+            <h4>Information</h4>
+            <ul>
+                <li>Check room details</li>
+                <li>View booking history</li>
+                <li>Manage your session</li>
+            </ul>
+        </div>
+    </div>
+</footer>
+
+<!-- LOGIN -->
+<div class="modal" id="loginBox">
+<div class="box">
+    <h2>Login</h2>
+    <p>Sign in to access your dashboard and booking records.</p>
+    <input id="login_email" placeholder="Email">
+    <input id="login_password" type="password" placeholder="Password">
+    <div class="modal-actions">
+        <button class="login-btn" onclick="loginUser()">Login</button>
+        <button onclick="closeLogin()">Close</button>
+    </div>
+</div>
+</div>
+
+<!-- SIGNUP -->
+<div class="modal" id="signupBox">
+<div class="box">
+    <h2>Sign Up</h2>
+    <p>Create your account to start booking meeting rooms.</p>
+    <input id="signup_name" placeholder="Name">
+    <input id="signup_email" placeholder="Email">
+    <input id="signup_password" type="password" placeholder="Password">
+    <div class="modal-actions">
+        <button class="signup-btn" onclick="signupUser()">Sign Up</button>
+        <button onclick="closeSignup()">Close</button>
+    </div>
+</div>
+</div>
+
+<script>
+const API = "http://localhost:3000";
+
+function showLogin(){document.getElementById("loginBox").style.display="flex";}
+function closeLogin(){document.getElementById("loginBox").style.display="none";}
+function showSignup(){document.getElementById("signupBox").style.display="flex";}
+function closeSignup(){document.getElementById("signupBox").style.display="none";}
+
+function getStoredUser(){
+    return JSON.parse(localStorage.getItem("user") || "null");
+}
+
+function getToken(){
+    return localStorage.getItem("token") || "";
+}
+
+function saveSession(user, token){
+    localStorage.setItem("user", JSON.stringify(user));
+    localStorage.setItem("token", token);
+}
+
+function clearSession(){
+    localStorage.removeItem("user");
+    localStorage.removeItem("token");
+}
+
+async function apiFetch(path, options = {}){
+    const headers = Object.assign({}, options.headers || {});
+    const token = getToken();
+
+    if(token){
+        headers.Authorization = "Bearer " + token;
+    }
+
+    if(options.body && !headers["Content-Type"]){
+        headers["Content-Type"] = "application/json";
+    }
+
+    const res = await fetch(API + path, Object.assign({}, options, { headers }));
+    const data = await res.json().catch(() => ({}));
+
+    if(res.status === 401){
+        clearSession();
+        syncAuthUI();
+    }
+
+    return { res, data };
+}
+
+function showApp(){
+    document.getElementById("introPage").style.display="none";
+    document.getElementById("appSection").style.display="block";
+    document.getElementById("appSection").scrollIntoView({behavior:"smooth"});
+}
+
+function showIntro(){
+    document.getElementById("introPage").style.display="flex";
+    document.getElementById("appSection").style.display="none";
+}
+
+function syncAuthUI(){
+    const user = getStoredUser();
+    const adminBtn = document.getElementById("adminBtn");
+
+    if(user){
+        document.getElementById("userInfo").innerText = "Hi, " + user.name;
+        document.getElementById("loginBtn").style.display = "none";
+        document.getElementById("signupBtn").style.display = "none";
+        document.getElementById("logoutBtn").style.display = "inline-block";
+        adminBtn.style.display = user.isAdmin ? "inline-block" : "none";
+        showApp();
+    }else{
+        document.getElementById("userInfo").innerText = "";
+        document.getElementById("loginBtn").style.display = "inline-block";
+        document.getElementById("signupBtn").style.display = "inline-block";
+        document.getElementById("logoutBtn").style.display = "none";
+        adminBtn.style.display = "none";
+        showIntro();
+    }
+}
+
+function openAdmin(){
+    window.location.href = "/admin";
+}
+
+function logoutUser(){
+    clearSession();
+    syncAuthUI();
+    document.getElementById("bookings").innerHTML = "";
+    document.getElementById("bookingStatus").innerText = "You have been logged out.";
+    loadBookings();
+}
+
+async function loadRooms(){
+    try{
+        const { data } = await apiFetch("/rooms");
+        let dropdown = document.getElementById("room_id");
+        let roomCards = document.getElementById("roomCards");
+        dropdown.innerHTML = "";
+        roomCards.innerHTML = "";
+
+        if(!Array.isArray(data) || data.length === 0){
+            dropdown.innerHTML = "<option>No rooms available</option>";
+            roomCards.innerHTML = '<div class="card">No rooms found in database.</div>';
+            return;
+        }
+
+        data.forEach((r) => {
+            let opt = document.createElement("option");
+            opt.value = r.id;
+            opt.text = r.room_name;
+            dropdown.appendChild(opt);
+
+            roomCards.innerHTML += `
+            <div class="room-card">
+                <div class="room-top">
+                    <h3>${r.room_name}</h3>
+                    <span class="availability">Available</span>
+                </div>
+                <p>Professional room ready for meetings, client calls, and team sessions.</p>
+                <div class="room-meta">
+                    <span class="chip">Room ID: ${r.id}</span>
+                    <span class="chip">${r.capacity ? r.capacity + " Seats" : "Standard Capacity"}</span>
+                    <span class="chip">${r.location || "Main Office"}</span>
+                </div>
+            </div>`;
+        });
+    }catch(err){
+        document.getElementById("roomCards").innerHTML = '<div class="card">Rooms load error. Check server and database.</div>';
+    }
+}
+
+async function loadBookings(){
+    const user = getStoredUser();
+
+    if(!user){
+        document.getElementById("bookings").innerHTML = '<div class="card">Login to view your bookings.</div>';
+        return;
+    }
+
+    try{
+        const { res, data } = await apiFetch("/my-bookings");
+
+        if(!res.ok){
+            document.getElementById("bookings").innerHTML = `<div class="card">${data.message || "Could not load bookings."}</div>`;
+            return;
+        }
+
+        let html = "";
+
+        if(!Array.isArray(data) || data.length === 0){
+            html = '<div class="card">No bookings yet. Create your first booking from this page.</div>';
+        }else{
+            data.forEach((b) => {
+                html += `
+                <div class="card">
+                    <h3>${b.room_name}</h3>
+                    <p>Start: ${new Date(b.start_time).toLocaleString()}</p>
+                    <p>End: ${new Date(b.end_time).toLocaleString()}</p>
+                </div>`;
+            });
+        }
+
+        document.getElementById("bookings").innerHTML = html;
+    }catch(err){
+        document.getElementById("bookings").innerHTML = '<div class="card">Booking history could not be loaded.</div>';
+    }
+}
+
+async function bookRoom(){
+    const user = getStoredUser();
+
+    if(!user){
+        document.getElementById("bookingStatus").innerText = "Login first to book a room.";
+        showLogin();
+        return;
+    }
+
+    const room_id = document.getElementById("room_id").value;
+    const start_time = document.getElementById("start_time").value;
+    const end_time = document.getElementById("end_time").value;
+
+    if(!room_id || !start_time || !end_time){
+        document.getElementById("bookingStatus").innerText = "Please select room, start time, and end time.";
+        return;
+    }
+
+    if(new Date(start_time) >= new Date(end_time)){
+        document.getElementById("bookingStatus").innerText = "End time must be later than start time.";
+        return;
+    }
+
+    const { res, data } = await apiFetch("/book", {
+        method: "POST",
+        body: JSON.stringify({ room_id, start_time, end_time })
+    });
+
+    document.getElementById("bookingStatus").innerText = data.message || "Booking submitted.";
+
+    if(res.ok){
+        loadBookings();
+    }
+}
+
+async function signupUser(){
+    const { res, data } = await apiFetch("/signup", {
+        method: "POST",
+        body: JSON.stringify({
+            name: signup_name.value,
+            email: signup_email.value,
+            password: signup_password.value
+        })
+    });
+
+    alert(data.message || "Signup completed.");
+
+    if(res.ok && data.user && data.token){
+        saveSession(data.user, data.token);
+        closeSignup();
+        syncAuthUI();
+        loadBookings();
+    }
+}
+
+async function loginUser(){
+    const { res, data } = await apiFetch("/login", {
+        method: "POST",
+        body: JSON.stringify({
+            email: login_email.value,
+            password: login_password.value
+        })
+    });
+
+    if(res.ok && data.user && data.token){
+        saveSession(data.user, data.token);
+        syncAuthUI();
+        closeLogin();
+        document.getElementById("bookingStatus").innerText = "Welcome back. Your session is secured with JWT authentication.";
+        loadBookings();
+    }else{
+        alert(data.message || "Login failed");
+    }
+}
+
+window.onload = function(){
+    loadRooms();
+    syncAuthUI();
+    loadBookings();
+};
+</script>
+
+</body>
+</html>

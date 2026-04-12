@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeetSync Profile</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(180deg, #071019, #15384e);
+            font-family: Arial, sans-serif;
+            color: white;
+        }
+
+        .card {
+            width: min(420px, calc(100% - 28px));
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 18px;
+            padding: 28px;
+        }
+
+        h2 { margin-top: 0; }
+        p { color: #dbeafe; }
+        .row { margin-top: 12px; }
+        button {
+            margin-top: 16px;
+            padding: 11px 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            margin-right: 10px;
+        }
+        .primary { background: #38bdf8; color: #082032; }
+        .danger { background: #ef4444; color: white; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>User Profile</h2>
+        <div class="row"><b>Name:</b> <span id="name"></span></div>
+        <div class="row"><b>Email:</b> <span id="email"></span></div>
+        <div class="row"><b>Role:</b> <span id="role"></span></div>
+        <button class="primary" onclick="goHome()">Back to App</button>
+        <button class="danger" onclick="logout()">Logout</button>
+    </div>
+
+    <script>
+        const user = JSON.parse(localStorage.getItem("user") || "null");
+
+        if (user) {
+            document.getElementById("name").innerText = user.name;
+            document.getElementById("email").innerText = user.email;
+            document.getElementById("role").innerText = user.isAdmin ? "Admin" : "User";
+        } else {
+            window.location.href = "login.html";
+        }
+
+        function goHome() {
+            window.location.href = "/";
+        }
+
+        function logout() {
+            localStorage.removeItem("user");
+            localStorage.removeItem("token");
+            window.location.href = "login.html";
+        }
+    </script>
+</body>
+</html>

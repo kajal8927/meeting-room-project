@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeetSync Login</title>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #0f172a, #155e75);
+            font-family: Arial, sans-serif;
+        }
+
+        .box {
+            width: min(360px, calc(100% - 28px));
+            background: white;
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 18px 40px rgba(0,0,0,0.2);
+        }
+
+        h2 { margin-top: 0; }
+        input, button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            border-radius: 10px;
+            box-sizing: border-box;
+        }
+
+        input { border: 1px solid #d5dee6; }
+        button {
+            border: none;
+            background: #2563eb;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        p { color: #475569; }
+        a { color: #0f766e; }
+        #status { margin-top: 12px; color: #b45309; min-height: 18px; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2>Login</h2>
+        <p>Sign in to manage bookings and access your secured session.</p>
+        <input type="email" id="email" placeholder="Enter Email">
+        <input type="password" id="password" placeholder="Enter Password">
+        <button onclick="login()">Login</button>
+        <div id="status"></div>
+        <p>Don't have an account? <a href="signup.html">Signup</a></p>
+    </div>
+
+    <script>
+        const API = "http://localhost:3000";
+
+        async function login() {
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+            const status = document.getElementById("status");
+
+            const res = await fetch(API + "/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password })
+            });
+
+            const data = await res.json().catch(() => ({}));
+            status.innerText = data.message || "";
+
+            if (res.ok && data.user && data.token) {
+                localStorage.setItem("user", JSON.stringify(data.user));
+                localStorage.setItem("token", data.token);
+                window.location.href = data.user.isAdmin ? "admin.html" : "/";
+            }
+        }
+    </script>
+</body>
+</html>

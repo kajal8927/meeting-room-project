@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeetSync Admin Dashboard</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #07111a 0%, #0f2232 55%, #15384e 100%);
+            color: #f8fafc;
+            padding: 28px;
+        }
+
+        .shell {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            padding: 18px 22px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .topbar h1 {
+            font-size: 28px;
+        }
+
+        .topbar p {
+            color: #d7e3ea;
+            margin-top: 6px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            border: none;
+            border-radius: 12px;
+            padding: 11px 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .primary { background: #38bdf8; color: #082032; }
+        .secondary { background: rgba(255,255,255,0.14); color: white; }
+        .danger { background: #ef4444; color: white; }
+
+        .status {
+            margin-bottom: 16px;
+            color: #fcd34d;
+            min-height: 20px;
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .metric {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 18px;
+            padding: 20px;
+        }
+
+        .metric span {
+            display: block;
+            color: #cbd5e1;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .metric strong {
+            font-size: 34px;
+        }
+
+        .panel {
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 20px;
+            padding: 20px;
+        }
+
+        .panel h2 {
+            margin-bottom: 14px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            font-size: 14px;
+        }
+
+        th {
+            color: #cbd5e1;
+            font-weight: 600;
+        }
+
+        .empty {
+            color: #cbd5e1;
+            padding: 8px 0 2px;
+        }
+
+        @media (max-width: 850px) {
+            .metrics {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            table, thead, tbody, th, td, tr {
+                display: block;
+            }
+
+            thead {
+                display: none;
+            }
+
+            tr {
+                margin-bottom: 14px;
+                padding: 12px;
+                border-radius: 14px;
+                background: rgba(255,255,255,0.05);
+            }
+
+            td {
+                border-bottom: none;
+                padding: 6px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <div class="topbar">
+            <div>
+                <h1>Admin Dashboard</h1>
+                <p>Workspace activity overview for MeetSync admins.</p>
+            </div>
+            <div class="actions">
+                <button class="secondary" onclick="goHome()">Back to App</button>
+                <button class="primary" onclick="loadOverview()">Refresh</button>
+                <button class="danger" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="status" id="status">Checking admin access...</div>
+
+        <div class="metrics">
+            <div class="metric">
+                <span>Total Users</span>
+                <strong id="usersCount">-</strong>
+            </div>
+            <div class="metric">
+                <span>Total Rooms</span>
+                <strong id="roomsCount">-</strong>
+            </div>
+            <div class="metric">
+                <span>Total Bookings</span>
+                <strong id="bookingsCount">-</strong>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Recent Bookings</h2>
+            <div id="recentBookingsWrap">
+                <div class="empty">Loading recent bookings...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = "http://localhost:3000";
+
+        function getUser(){
+            return JSON.parse(localStorage.getItem("user") || "null");
+        }
+
+        function getToken(){
+            return localStorage.getItem("token") || "";
+        }
+
+        async function apiFetch(path){
+            const token = getToken();
+
+            const res = await fetch(API + path, {
+                headers: {
+                    Authorization: "Bearer " + token
+                }
+            });
+
+            const data = await res.json().catch(() => ({}));
+            return { res, data };
+        }
+
+        function goHome(){
+            window.location.href = "/";
+        }
+
+        function logout(){
+            localStorage.removeItem("user");
+            localStorage.removeItem("token");
+            window.location.href = "/";
+        }
+
+        function renderRecentBookings(bookings){
+            const wrap = document.getElementById("recentBookingsWrap");
+
+            if(!Array.isArray(bookings) || bookings.length === 0){
+                wrap.innerHTML = '<div class="empty">No bookings found.</div>';
+                return;
+            }
+
+            const rows = bookings.map((booking) => `
+                <tr>
+                    <td>${booking.room_name}</td>
+                    <td>${booking.user_name}</td>
+                    <td>${booking.email}</td>
+                    <td>${new Date(booking.start_time).toLocaleString()}</td>
+                    <td>${new Date(booking.end_time).toLocaleString()}</td>
+                </tr>
+            `).join("");
+
+            wrap.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Room</th>
+                            <th>User</th>
+                            <th>Email</th>
+                            <th>Start</th>
+                            <th>End</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                </table>
+            `;
+        }
+
+        async function loadOverview(){
+            const user = getUser();
+
+            if(!user || !getToken()){
+                window.location.href = "/";
+                return;
+            }
+
+            if(!user.isAdmin){
+                document.getElementById("status").innerText = "This account is not marked as an admin.";
+                document.getElementById("recentBookingsWrap").innerHTML = '<div class="empty">Admin access required.</div>';
+                return;
+            }
+
+            const { res, data } = await apiFetch("/admin/overview");
+
+            if(!res.ok){
+                document.getElementById("status").innerText = data.message || "Could not load admin overview.";
+
+                if(res.status === 401 || res.status === 403){
+                    document.getElementById("recentBookingsWrap").innerHTML = '<div class="empty">Access denied.</div>';
+                }
+                return;
+            }
+
+            document.getElementById("status").innerText = "Admin overview loaded.";
+            document.getElementById("usersCount").innerText = data.metrics.users;
+            document.getElementById("roomsCount").innerText = data.metrics.rooms;
+            document.getElementById("bookingsCount").innerText = data.metrics.bookings;
+            renderRecentBookings(data.recentBookings);
+        }
+
+        loadOverview();
+    </script>
+</body>
+</html>
